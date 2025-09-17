@@ -1,10 +1,10 @@
-import { request, response } from "express";
+import  express  from "express";
 import Stripe from "stripe";
 import Transaction from "../models/Transaction.js";
 import User from "../models/User.js";
 
 export const stripeWebhooks = async(request,response)=>{
-    const stripe = new Stripe(process.env.SRIPE_WEBHOOK_SECRET)
+    const stripe = new Stripe(process.env.STRIPE_SECRET_KEY)
     const sig = request.headers["stripe-signature"]
 
     let event;

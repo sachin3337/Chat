@@ -6,7 +6,7 @@ const plans = [
   {
     _id: "basic",
     name: "Basic",
-    price: 10,
+    price: 0.5,
     credits: 100,
     features: [
       "100 text generations",

@@ -1,10 +1,10 @@
 import User from "../models/User.js";
 import jwt from "jsonwebtoken";
 import bcrypt from "bcryptjs";
-import { Chat } from "openai/resources/index.mjs";
+import  Chat from '../models/chat.js';
 
 // generate JWT
-const generateTocken = (id) => {
+const generateToken = (id) => {
   return jwt.sign({ id }, process.env.JWT_SECRET, {
     // when sing it check id with secret token
     expiresIn: "30d",
@@ -24,7 +24,7 @@ export const registerUser = async (req, res) => {
 
     const user = await User.create({ name, email, password });
 
-    const token = generateTocken(user._id);
+    const token = generateToken(user._id);
     res.json({ success: true, token }); // if success true show info else not
   } catch (error) {
     return res.json({ success: false, message: error.message });
@@ -40,7 +40,7 @@ export const loginUser = async (req, res) => {
     if (user) {
       const isMatch = await bcrypt.compare(password, user.password);
       if (isMatch) {
-        const token = generateTocken(user._id);
+        const token = generateToken(user._id);
         return res.json({ success: true, token });
       }
     }
@@ -61,7 +61,7 @@ export const loginUser = async (req, res) => {
 export const getUser = async (req, res) => {
   try {
     const user = req.user;
-    return res.json({ sussess: true, user });
+    return res.json({ success: true, user });
   } catch (error) {
     return res.json({ success: false, message: error.message });
   }
@@ -86,7 +86,7 @@ export const getPublishedImages = async (req, res) => {
           // result { "imageUrl": "img1.png", "userName": "Sachin" }
           _id: 0,
           imageUrl: "$messages.content",
-          userName: "$userName",
+          userName: "$messages.userName",
         },
       },
     ]);

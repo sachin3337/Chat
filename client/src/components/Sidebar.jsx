@@ -3,12 +3,58 @@ import { useAppContext } from "../context/AppContext";
 import { assets } from "../assets/assets";
 import moment from "moment";
 import { useNavigate } from "react-router-dom";
+import toast from "react-hot-toast";
 
 const Sidebar = ({ isMenuOpen, setIsMenuOpen }) => {
   const navigate = useNavigate();
 
-  const { chat, setSelectedChat, theme, setTheme, user } = useAppContext();
+  const {
+    chat,
+    setSelectedChat,
+    theme,
+    setTheme,
+    user,
+    createNewChat,
+    axios,
+    setChats,
+    fetchUserChats,
+    token,
+    setToken,
+  } = useAppContext();
   const [search, setSearch] = useState("");
+
+  const logout = () => {
+    localStorage.removeItem('token');
+    setToken(null);
+    toast.success("Logged out successfully");
+  };
+
+  const deleteChat = async (e, chatId) => {
+    try {
+      e.stopPropagation()
+
+      const confirmed = window.confirm(
+        "Are you sure you want to delete this chat?"
+      );
+      if (!confirmed) return;
+
+      const { data } = await axios.post(
+        '/api/chat/delete',
+        { chatId },
+        { headers: { Authorization: token } }
+      );
+
+      if (data.success) {
+        // Either update locally or re-fetch (choose one)
+        setChats(prev => prev.filter((chat) => chat._id !== chatId));
+        await fetchUserChats();
+        toast.success(data.message);
+      }
+    } catch (error) {
+      toast.error(error.message);
+    }
+  };
+
   return (
     <div
       className={`
@@ -29,6 +75,7 @@ const Sidebar = ({ isMenuOpen, setIsMenuOpen }) => {
       />
 
       <button
+        onClick={createNewChat}
         className="flex justify-center items-center w-full py-2 mt-10
       text-white bg-gradient-to-r from-[#A456F7] to-[#3D81F6] text-sm rounded-md 
       cursor-pointer"
@@ -56,11 +103,20 @@ const Sidebar = ({ isMenuOpen, setIsMenuOpen }) => {
           .filter((chat) =>
             chat.messages[0]
               ? chat.messages[0]?.content
-                  .toLowerCase()
+                  ?.toLowerCase()
                   .includes(search.toLowerCase())
-              : // check if chat.massege is contain or not inchat if contain then check it include same as search text else name
-                chat.name.toLowerCase().includes(search.toLowerCase())
+              : (chat.name || "").toLowerCase().includes(search.toLowerCase())
           )
+
+          // .filter((chat) =>
+          //   chat.messages[0]
+          //     ? chat.messages[0]?.content
+          //         .toLowerCase()
+          //         .includes(search.toLowerCase())
+          //     : chat.name.toLowerCase().includes(search.toLowerCase())
+          //      // check if chat.massege is contain or not inchat if contain then check it include same as search text else name
+
+          // )
           .map((chats) => (
             <div
               onClick={() => {
@@ -85,6 +141,11 @@ const Sidebar = ({ isMenuOpen, setIsMenuOpen }) => {
 
               <img
                 src={assets.bin_icon}
+                onClick={e =>
+                  toast.promise(deleteChat(e, chat._id), {
+                    loading: "deleting...",
+                  })
+                }
                 alt="delete"
                 className="hidden group-hover:block w-4 cursor-pointer not-dark:invert"
                 // onClick={() => handleDeleteChat(chats._id)}
@@ -156,6 +217,7 @@ const Sidebar = ({ isMenuOpen, setIsMenuOpen }) => {
         </p>
         {user && (
           <img
+            onClick={logout}
             src={assets.logout_icon}
             alt=""
             className="h-5 cursor-pointer hidden not-dark:invert group-hover:block"

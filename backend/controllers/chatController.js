@@ -23,6 +23,7 @@ export const createChat = async (req, res) => {
   }
 };
 
+
 // API Controller for getting all chats
 export const getChats = async (req, res) => {
   try {
@@ -34,6 +35,7 @@ export const getChats = async (req, res) => {
     res.json({ success: false, message: error.message });
   }
 };
+
 
 //API controller for deleting a chat
 export const deleteChat = async (req, res) => {
