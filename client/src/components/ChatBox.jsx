@@ -16,6 +16,8 @@ const ChartBox = () => {
   const [mode , setMode] = useState('text');
   const [isPublished , setIsPublished] = useState(false);
 
+  
+
   const onSubmit = async(e) =>{
     
     try {
@@ -40,7 +42,7 @@ const ChartBox = () => {
           setPrompt(promptCopy)
         }
     } catch (error) {
-      toast.error(data.message)
+      toast.error(error.message)
     }finally{
       setPrompt('')
       setLoading(false)

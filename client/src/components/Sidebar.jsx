@@ -6,13 +6,14 @@ import { useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
 
 const Sidebar = ({ isMenuOpen, setIsMenuOpen }) => {
-  const navigate = useNavigate();
+  // const navigate = useNavigate();
 
   const {
     chat,
     setSelectedChat,
     theme,
     setTheme,
+    navigate,
     user,
     createNewChat,
     axios,
@@ -29,7 +30,7 @@ const Sidebar = ({ isMenuOpen, setIsMenuOpen }) => {
     toast.success("Logged out successfully");
   };
 
-  const deleteChat = async (e, chatId) => {
+  const deleteChat = async(e, chatId) => {
     try {
       e.stopPropagation()
 
@@ -46,7 +47,7 @@ const Sidebar = ({ isMenuOpen, setIsMenuOpen }) => {
 
       if (data.success) {
         // Either update locally or re-fetch (choose one)
-        setChats(prev => prev.filter((chat) => chat._id !== chatId));
+        setChats(prev => prev.filter(chat => chat._id !== chatId));
         await fetchUserChats();
         toast.success(data.message);
       }
@@ -120,7 +121,7 @@ const Sidebar = ({ isMenuOpen, setIsMenuOpen }) => {
           .map((chats) => (
             <div
               onClick={() => {
-                navigate("/");
+                navigate('/');
                 setSelectedChat(chats);
                 setIsMenuOpen(false);
               }}
@@ -141,14 +142,13 @@ const Sidebar = ({ isMenuOpen, setIsMenuOpen }) => {
 
               <img
                 src={assets.bin_icon}
+                alt="delete"
+                className="hidden group-hover:block w-4 cursor-pointer not-dark:invert"
                 onClick={e =>
                   toast.promise(deleteChat(e, chat._id), {
                     loading: "deleting...",
                   })
                 }
-                alt="delete"
-                className="hidden group-hover:block w-4 cursor-pointer not-dark:invert"
-                // onClick={() => handleDeleteChat(chats._id)}
               />
             </div>
           ))}
