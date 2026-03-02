@@ -1,7 +1,8 @@
 🤖 AI-Powered MERN Chatbot
 A full-stack, intelligent conversational agent built with the MERN stack, featuring real-time AI responses, image generation, and a secure subscription-based credit system.
 
-Shutterstock
+![Uploading image.png…]()
+
 
 🚀 Key Features
 Intelligent Conversations: Integrated Google Gemini API for context-aware, human-like responses.
